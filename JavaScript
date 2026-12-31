@@ -1,0 +1,75 @@
+JavaScript
+
+class CoherenceBoundary {
+  constructor() {
+    this.registry = new Map();
+    this.version = "1.0";
+  }
+
+  inspect(entry) {
+    const id = crypto.randomUUID();
+    const issues = [];
+
+    if (!entry || typeof entry !== "object") {
+      return { id, status: "REJECTED",
+        issues: ["Entrada inválida"] };
+    }
+
+    if (!entry.type || !entry.content) {
+      issues.push("Falta tipo o contenido");
+    }
+
+    if (entry.type === "measurement") {
+      if (!entry.unit) issues.push("Unidad ausente");
+      if (typeof entry.content !== "object") {
+        issues.push("Medición no estructurada");
+      }
+    }
+
+    if (entry.type === "module" && !entry.tests) {
+      issues.push("Módulo sin pruebas");
+    }
+
+    const status = issues.length
+      ? "QUARANTINE"
+      : "PENDING_GENESIS";
+
+    const record = {
+      id,
+      status,
+      issues,
+      receivedAt: new Date().toISOString(),
+      entry
+    };
+
+    this.registry.set(id, record);
+    return record;
+  }
+
+  approve(id, evidence) {
+    const record = this.registry.get(id);
+
+    if (!record || record.status !== "PENDING_GENESIS") {
+      throw new Error("Entrada no apta para aprobación");
+    }
+
+    if (!evidence || evidence.testsPassed !== true) {
+      throw new Error("Faltan pruebas aprobadas");
+    }
+
+    record.status = "APPROVED";
+    record.evidence = evidence;
+    return record;
+  }
+
+  quarantine(id, reason) {
+    const record = this.registry.get(id);
+    if (!record) throw new Error("Entrada desconocida");
+
+    record.status = "QUARANTINE";
+    record.reason = reason;
+    return record;
+  }
+}
+
+const genesisBoundary = new CoherenceBoundary();
