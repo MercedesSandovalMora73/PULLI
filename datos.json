@@ -1,0 +1,11 @@
+user_prompt": "Investiga el precio de Bitcoin hoy, haz un gráfico y súbelo a Notion",
+  "security_status": { "is_safe": true, "flags": [] },
+  "finops": { "cache_hit": false, "tokens_used": 0, "selected_model": "gpt-4o-mini" },
+  "rag_context": ["Preferencia de usuario: gráficos en modo oscuro"],
+  "execution_plan": [
+    { "step": 1, "agent": "explorador_web", "task": "Buscar precio actual de BTC", "status": "completed", "output": "98500 USD" },
+    { "step": 2, "agent": "ejecutor_sandbox", "task": "Generar PNG con matplotlib", "status": "in_progress", "output": null },
+    { "step": 3, "agent": "conector_apis", "task": "Subir imagen a Notion API", "status": "pending", "output": null }
+  ],
+  "final_response": { "text": "", "attachments": [] }
+}
